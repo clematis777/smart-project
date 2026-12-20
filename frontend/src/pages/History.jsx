@@ -4,7 +4,7 @@ import { usePoll } from '../services/usePoll';
 import Table from '../components/Table.jsx';
 
 const date = d => new Date(d).toLocaleString('fr-FR');
-const COLORS = ['#2563eb', '#d97706', '#059669', '#dc2626', '#7c3aed', '#0891b2'];
+const COLORS = ['#8E6CEF', '#FF5D5D', '#3DDC97', '#4CC9F0'];
 
 export default function History() {
   const [hours, setHours] = useState(1);
@@ -39,7 +39,7 @@ export default function History() {
       <div className="card chart"><ResponsiveContainer>
         <LineChart data={measures.data.map(m => ({ time: new Date(m.timestamp).toLocaleTimeString('fr-FR'), level: m.level }))}>
           <CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="time" minTickGap={40} /><YAxis domain={[0, 100]} unit="%" /><Tooltip />
-          <Line dataKey="level" name="Niveau" stroke={COLORS[0]} dot={false} isAnimationActive={false} />
+          <Line dataKey="level" name="Niveau" stroke={COLORS[0]} strokeWidth={4} dot={false} isAnimationActive={false} />
         </LineChart>
       </ResponsiveContainer></div>
 
@@ -47,7 +47,7 @@ export default function History() {
       <div className="card chart"><ResponsiveContainer>
         <BarChart data={stats.data.map(s => ({ ...s, zone: `Zone ${s.zone}` }))}>
           <CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="zone" /><YAxis domain={[0, 100]} unit="%" /><Tooltip /><Legend />
-          <Bar dataKey="average" name="Moyenne" fill={COLORS[0]} isAnimationActive={false} />
+          <Bar dataKey="average" name="Moyenne" fill={COLORS[3]} isAnimationActive={false} />
           <Bar dataKey="max" name="Maximum" fill={COLORS[1]} isAnimationActive={false} />
         </BarChart>
       </ResponsiveContainer></div>

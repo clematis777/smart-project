@@ -6,6 +6,7 @@ import BinCard from '../components/BinCard.jsx';
 import Table from '../components/Table.jsx';
 
 const date = d => new Date(d).toLocaleString('fr-FR');
+const LEDS = [['Auto', -1, 'auto'], ['Verte', 0, 'green'], ['Orange', 1, 'orange'], ['Rouge', 2, 'red']];
 
 export default function Dashboard() {
   const { user, setUser } = useAuth();
@@ -24,33 +25,55 @@ export default function Dashboard() {
   return (
     <>
       {bins.error && <p className="banner">{bins.error}</p>}
-      {status.data.map(d => d.online
-        ? <p key={d.deviceId} className="ok">● {d.name} en ligne</p>
-        : <p key={d.deviceId} className="banner">⚠ {d.name} hors ligne{d.lastSeen && `, dernière mesure : ${date(d.lastSeen)}`}</p>)}
+      <div className="status-row">
+        {status.data.map(d => d.online
+          ? <p key={d.deviceId} className="pill ok"><i />{d.name} en ligne</p>
+          : <p key={d.deviceId} className="pill off"><i />{d.name} hors ligne{d.lastSeen && `, dernière mesure : ${date(d.lastSeen)}`}</p>)}
+      </div>
       {message && <p className="info">{message}</p>}
 
       <h2>Poubelles</h2>
-      <div className="grid">
+      <div className="grid bins">
         {[...bins.data].sort((a, b) => a.binId - b.binId).map(b =>
           <BinCard key={b._id} bin={b} settings={settings.data}
             onEmpty={bin => act(api(`/bins/${bin.binId}/empty`, 'POST'), `${bin.name} : vidage enregistré`)} />)}
       </div>
 
-      <h2>Priorité des tournées</h2>
-      <Table head={['Rang', 'Zone', 'Score', 'Max', 'Moyenne', 'Pleines']}
-        rows={priority.data.map(p => [p.rank, p.zone, p.score, `${p.max} %`, `${p.average} %`, p.full])} />
+      <div className="duo">
+        <section>
+          <h2>Priorité des tournées</h2>
+          {priority.data.length === 0 && <p className="muted">Aucune donnée</p>}
+          <ol className="route">
+            {priority.data.map(p => (
+              <li key={p.zone} className={`rank-${Math.min(p.rank, 3)}`}>
+                <span className="rank">{p.rank}</span>
+                <div className="route-info">
+                  <strong>Zone {p.zone}</strong>
+                  <span className="muted">Max {p.max} %, moyenne {p.average} %, {p.full} pleine{p.full > 1 ? 's' : ''}</span>
+                </div>
+                <span className="score" title="Score de priorité">{p.score}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
 
-      <h2>Alertes de collecte actives</h2>
-      <Table head={['Date', 'Zone', 'Poubelle', 'Niveau']} empty="Aucune alerte"
-        rows={alerts.data.map(a => [date(a.createdAt), a.zone, a.binId, `${a.level} %`])} />
+        <section>
+          <h2>Alertes de collecte actives</h2>
+          <Table head={['Date', 'Zone', 'Poubelle', 'Niveau']} empty="Aucune alerte, tout est calme."
+            rows={alerts.data.map(a => [date(a.createdAt), a.zone, a.binId, `${a.level} %`])} />
+        </section>
+      </div>
 
       <h2>Commande LED</h2>
-      <div className="grid">
+      <div className="grid leds">
         {zones.map(zone => (
           <div key={zone} className="card">
             <h3>Zone {zone}</h3>
-            {[['Auto', -1], ['Verte', 0], ['Orange', 1], ['Rouge', 2]].map(([label, etat]) =>
-              <button key={etat} onClick={() => act(api('/led', 'POST', { zone, etat }), `Commande envoyée : zone ${zone}, ${label}`)}>{label}</button>)}
+            <div className="led-buttons">
+              {LEDS.map(([label, etat, tone]) =>
+                <button key={etat} className={`led ${tone}`}
+                  onClick={() => act(api('/led', 'POST', { zone, etat }), `Commande envoyée : zone ${zone}, ${label}`)}>{label}</button>)}
+            </div>
           </div>
         ))}
       </div>
