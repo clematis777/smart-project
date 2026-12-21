@@ -121,3 +121,7 @@ Journal d'audit des actions sensibles (connexion, création d'utilisateur, vidag
 - **Référencement** : `emptyings.userId` et `audits.userId` pointent vers `users`. Les autres liens (poubelle vers zone) passent par un numéro (`zone`, `binId`), ce qui évite les jointures lourdes.
 - **Duplication volontaire** : `measures` contient `zone` pour filtrer directement par zone sans consulter `bins`.
 - **Rétention** : seules les mesures sont supprimées automatiquement (TTL de 7 jours). Alertes, vidages et audits sont conservés.
+
+## Schéma
+
+Voir `documentation/diagrammes/6-schema-collections.png`.
