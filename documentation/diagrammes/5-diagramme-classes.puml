@@ -1,0 +1,63 @@
+@startuml
+skinparam classAttributeIconSize 0
+class User {
+  +email : String
+  +password : String
+  +role : ADMIN | USER
+  +zones : Number[]
+  +preferences.alertsOnly : Boolean
+  +seConnecter()
+  +modifierPreferences()
+}
+class Zone { +number : Number
+  +name : String }
+class Device { +deviceId : String
+  +name : String
+  +zones : Number[]
+  +online : Boolean
+  +lastSeen : Date
+  +marquerEnLigne()
+  +marquerHorsLigne() }
+class Bin { +binId : Number
+  +zone : Number
+  +name : String
+  +level : Number
+  +source : real | simulated
+  +updatedAt : Date
+  +mettreAJourNiveau()
+  +vider() }
+class Measure { +deviceId : String
+  +binId : Number
+  +zone : Number
+  +level : Number
+  +source : real | simulated
+  +timestamp : Date }
+class Alert { +binId : Number
+  +zone : Number
+  +level : Number
+  +active : Boolean
+  +closedAt : Date
+  +ouvrir()
+  +fermer() }
+class Emptying { +binId : Number
+  +zone : Number
+  +levelBefore : Number
+  +userId : ObjectId }
+class Audit { +userId : ObjectId
+  +action : String
+  +details : Object
+  +enregistrer(action, details) }
+class Settings { +orange : Number
+  +rouge : Number
+  +modifierSeuils() }
+Audit "*" --> "1" User : effectue
+User "*" -- "*" Zone : accède à
+Zone "*" -- "*" Device : couverte par
+Zone "1" -- "*" Bin : contient
+Device "1" -- "*" Measure : émet
+Bin "1" -- "*" Measure : est mesurée
+Bin "1" -- "*" Emptying : est vidée
+User "1" -- "*" Emptying : enregistre
+Bin "1" -- "*" Alert : déclenche (une seule active)
+Settings ..> Alert : seuil rouge
+@enduml
