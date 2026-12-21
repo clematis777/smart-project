@@ -1,0 +1,29 @@
+@startuml
+participant "ESP32" as ESP
+participant "Broker MQTT\n(Mosquitto)" as BRK
+participant "Backend\n(Node.js / MQTT.js)" as BE
+database "MongoDB" as DB
+participant "React" as FE
+ESP -> ESP : 1. Lire le HC-SR04 ou simuler les niveaux
+ESP -> BRK : 2. publish .../telemetry (JSON)
+ESP -> ESP : 3. LED de la zone (mode auto)
+BRK -> BE : 4. message délivré (abonné)
+BE -> BE : 5. Valider le message
+alt message valide
+  BE -> DB : 6. insérer la mesure (measures)
+  BE -> DB : 7. mettre à jour poubelle et ESP32
+  alt niveau >= seuil d'alerte
+    BE -> DB : 8. créer l'alerte (si aucune active)
+  end
+else sinon
+  BE -> BE : message ignoré (journalisé)
+end
+loop toutes les 5 s
+  FE -> BE : 9. GET /api/... (JWT)
+  BE -> BE : 10. vérifier JWT, rôle et zones
+  BE -> DB : 11. lire poubelles et alertes
+  DB --> BE : résultats
+  BE --> FE : 12. 200 + JSON
+  FE -> FE : 13. afficher niveaux, réel/simulé, alertes
+end
+@enduml

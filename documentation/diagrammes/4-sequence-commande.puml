@@ -1,0 +1,24 @@
+@startuml
+participant "React" as FE
+participant "Backend\n(Express + MQTT.js)" as BE
+database "MongoDB" as DB
+participant "Broker MQTT\n(Mosquitto)" as BRK
+participant "ESP32" as ESP
+FE -> FE : 1. Clic sur une couleur de LED
+FE -> BE : 2. POST /api/led {zone, etat} + JWT
+alt contrôles réussis
+  BE -> BE : 3. vérifier le JWT (HS256)
+  BE -> DB : 4. charger l'utilisateur (rôle, zones)
+  DB --> BE : utilisateur
+  BE -> BE : 5. valider : zone 1 à 3, etat -1 à 2
+  BE -> BE : 6. checkZone : zone autorisée (USER)
+  BE -> BRK : 7. publish .../cmd (QoS 1)
+  BRK -> ESP : 8. commande délivrée (abonné)
+  ESP -> ESP : 9. forcer la LED de la zone
+  BE -> DB : 10. journal d'audit (action led)
+  BE --> FE : 11. 202 {sent: true}
+  FE -> FE : 12. afficher « commande envoyée »
+else une erreur est levée
+  BE --> FE : 401 / 400 / 403 / 503 + message
+end
+@enduml
