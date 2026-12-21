@@ -1,63 +1,172 @@
-# Mini-projet : Surveillance d'une salle intelligente
+# Smart Waste Management
 
-DHT22 → ESP32 → Wi-Fi → HTTP POST / JSON → tunnel Cloudflare → serveur Node.js
+Projet IoT : suivi du remplissage de poubelles par zone avec un ESP32. Sujet 13, équipe B.
 
-## 1. Serveur Node.js
+## Fonctionnalités
+
+- 6 poubelles dans 3 zones : 1 poubelle réelle (mesurée par un capteur à ultrasons) et 5 poubelles virtuelles (niveau simulé)
+- Alertes de collecte quand une poubelle atteint le seuil rouge
+- Enregistrement des vidages
+- Statistiques par zone et historique avec filtre par période
+- Priorité des tournées de collecte
+- Commande à distance des LED de chaque zone
+- Détection de l'ESP32 hors ligne (Last Will MQTT)
+- Deux profils : ADMIN et USER
+
+## Architecture
+
+```
+ESP32 (LED, capteur HC-SR04) <-- MQTT --> Mosquitto <-- MQTT --> Backend Node.js / Express <--> MongoDB Atlas
+                                                                          ^
+                                                                          | API REST (JWT)
+                                                                     Interface React
+```
+
+Chaque mesure est marquée `real` ou `simulated`, et l'interface affiche « réel » ou « simulé » sur chaque poubelle.
+
+Topics MQTT (préfixe `kit-esp32/13/B/team00`, à adapter à votre identifiant d'équipe) :
+
+|     Topic       |       Sens         |                                                Contenu                                                                  |
+|-----------------|--------------------|-------------------------------------------------------------------------------------------------------------------------|
+| `.../telemetry` | ESP32 vers backend | `deviceId`, `timestamp`, `source`, `bins[]` (`id`, `zone`, `level`, `source`)                                           |
+| `.../cmd`       | backend vers ESP32 | `{"action":"vider","poubelle":1}`, `{"action":"led","zone":1,"etat":2}` ou `{"action":"seuils","orange":50,"rouge":80}` |
+| `.../status`    | ESP32 vers backend | `online` ou `offline` (Last Will)                                                                                       |
+
+Valeurs de `etat` : -1 automatique, 0 vert, 1 orange, 2 rouge.
+
+## Structure du dépôt
+
+|     Dossier      |                                      Contenu                                                |
+|------------------|---------------------------------------------------------------------------------------------|
+| `esp32/`         |Firmware Arduino (`src/main/main.ino`), exemple de configuration (`config/config.example.h`) |
+| `backend/`       | API Express, client MQTT, modèles MongoDB                                                   |
+| `frontend/`      | Interface React (Vite)                                                                      |
+| `database/`      | Script de seed, description des collections et index                                        |
+| `documentation/` | Collection Postman, diagrammes, rapports, photos du prototype                               |
+
+## Prérequis
+
+Logiciels :
+
+- [Node.js](https://nodejs.org) (version 20 ou plus récente)
+- [Git](https://git-scm.com)
+- [Mosquitto](https://mosquitto.org/download/)
+- [Arduino IDE](https://www.arduino.cc/en/software), avec la carte ESP32 et les bibliothèques PubSubClient et ArduinoJson
+
+Compte gratuit : [MongoDB Atlas](https://www.mongodb.com/atlas).
+
+## Installation
+
+### 1. Récupérer le projet
 
 ```bash
-mkdir atelier61-serveur && cd atelier61-serveur
-npm init -y
-npm install express
-# placer server.js dans ce dossier
-node server.js
+git clone https://github.com/clematis777/smart-project
+cd smart-project
 ```
 
-Test local : http://localhost:3000 (page d'affichage), http://localhost:3000/api/mesures (dernière mesure), http://localhost:3000/api/historique.
+### 2. Base de données (MongoDB Atlas)
 
-## 2. Tunnel Cloudflare (à la place de ngrok)
+1. Créer un cluster gratuit.
+2. Dans **Database Access**, créer un utilisateur avec un mot de passe (lettres et chiffres).
+3. Dans **Network Access**, ajouter son adresse IP actuelle. Si le réseau change (autre Wi-Fi, partage de connexion), l'ajouter à nouveau, sinon le backend répond « Erreur serveur ».
+4. Dans **Connect > Drivers**, copier l'adresse de connexion (`mongodb+srv://...`).
 
-Dans un second terminal (le serveur doit tourner) :
+### 3. Broker MQTT (Mosquitto)
+
+Créer deux comptes distincts, un pour le backend et un pour l'ESP32, puis le fichier de configuration (exemple sous Windows, dans Git Bash) :
 
 ```bash
-cloudflared tunnel --url http://localhost:3000
+mkdir -p /c/mqtt
+"/c/Program Files/mosquitto/mosquitto_passwd" -c -b C:/mqtt/passwd backend MOT_DE_PASSE_BACKEND
+"/c/Program Files/mosquitto/mosquitto_passwd" -b C:/mqtt/passwd esp32 MOT_DE_PASSE_ESP32
+printf "listener 1883 0.0.0.0\nallow_anonymous false\npassword_file C:/mqtt/passwd\n" > /c/mqtt/mosquitto.conf
 ```
 
-Récupérer l'adresse affichée, de la forme `https://xxxx-xxxx.trycloudflare.com`.
-Elle change à chaque lancement : il faut alors la remettre dans `sketch.ino`.
+Lancer le broker (laisser la fenêtre ouverte) :
 
-Dans `sketch.ino` :
-
-```cpp
-const char* serverURL = "https://xxxx-xxxx.trycloudflare.com/api/mesures";
+```bash
+"/c/Program Files/mosquitto/mosquitto" -c C:/mqtt/mosquitto.conf -v
 ```
 
-## 3. Wokwi
+Ces fichiers contiennent des secrets : ne jamais les envoyer sur GitHub.
 
-1. Créer un projet ESP32, copier `sketch.ino`, `libraries.txt` et `diagram.json`.
-2. Connexions : DHT22 VCC → 3V3, GND → GND, SDA → GPIO 15.
-3. Démarrer la simulation, ouvrir le moniteur série.
+### 4. Backend
 
-## 4. Test
+Créer `backend/.env` à partir de `backend/.env.example` :
 
-- Moniteur série : JSON envoyé, `Code HTTP : 200`, réponse du serveur.
-- Terminal serveur : « Nouvelle mesure » (ou « ALERTE » si > 30 °C).
-- Navigateur : page `/` avec la dernière mesure et l'historique (alerte en rouge).
-- Pour tester l'alerte : dans Wokwi, cliquer sur le DHT22 et régler la température à plus de 30 °C.
-- Pour tester le rejet (400) :
-  `curl -X POST https://xxxx.trycloudflare.com/api/mesures -H "Content-Type: application/json" -d '{"temperature":150,"humidite":50}'`
+```
+PORT=5000
+MONGO_URI=mongodb+srv://UTILISATEUR:MOT_DE_PASSE@cluster0.xxxxx.mongodb.net/smartwaste
+JWT_SECRET=une_longue_suite_aleatoire_de_32_caracteres_ou_plus
+MQTT_URL=mqtt://localhost:1883
+MQTT_USER=backend
+MQTT_PASS=MOT_DE_PASSE_BACKEND
+BASE=kit-esp32/13/B/team00
+ADMIN_EMAIL=admin@etu.uae.ac.ma
+ADMIN_PASSWORD=au_moins_8_caracteres
+```
 
-## 5. Explication : HTTP POST et JSON
+Puis :
 
-**JSON** (JavaScript Object Notation) est un format texte léger qui représente des données sous forme de paires clé/valeur, lisible par l'humain et par toutes les plateformes. L'ESP32 construit un objet avec ArduinoJson (`serializeJson`) et le serveur le transforme en objet JavaScript grâce à `express.json()`.
+```bash
+cd backend
+npm install
+npm run seed
+npm start
+```
 
-**HTTP POST** est une méthode du protocole HTTP qui sert à envoyer des données au serveur dans le corps (body) de la requête. Le client (ESP32) précise le format avec l'en-tête `Content-Type: application/json`, puis envoie la requête à la route `/api/mesures`. Le serveur vérifie les données, les enregistre, puis répond avec un code d'état (200 = succès, 400 = données invalides) et un JSON de réponse.
+`npm run seed` crée le premier compte ADMIN, les zones, les poubelles, l'équipement et les seuils. Il peut être relancé sans risque. `npm start` doit afficher `MongoDB connected` puis `MQTT connected`.
 
-Ici, l'ESP32 est en HTTPS via le tunnel Cloudflare (`setInsecure()` désactive la vérification du certificat : acceptable en TP, à remplacer par `setCACert()` en production).
+### 5. Interface
 
-## 6. Personnalisation réalisée
+Dans un autre terminal :
 
-- JSON enrichi : `identifiant`, `salle`, `unite_temperature`, `capteur`.
-- Validation serveur : types, température (-40 à 100 °C), humidité (0 à 100 %) → HTTP 400 sinon.
-- Alerte si température > 30 °C (champ `alerte`, log serveur, message série, mise en rouge dans la page).
-- Historique des 50 dernières mesures et page web à rafraîchissement automatique.
-- Envoi toutes les 10 secondes, reconnexion Wi-Fi automatique.
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Ouvrir http://localhost:5173. L'interface appelle le backend sur `http://localhost:5000` (modifiable avec la variable `VITE_API_URL`).
+
+### 6. ESP32
+
+Voir `esp32/README.md`. Résumé : copier `esp32/config/config.example.h` en `config.h` à côté de `main.ino`, renseigner le Wi-Fi, l'adresse IP du PC qui exécute Mosquitto et le compte `esp32`, puis téléverser. La carte et le PC doivent être sur le même réseau Wi-Fi (2,4 GHz).
+
+## Utilisation
+
+1. Se connecter avec `ADMIN_EMAIL` et `ADMIN_PASSWORD`.
+2. Dans **Administration**, créer un utilisateur USER et lui attribuer des zones.
+3. Se connecter avec ce compte : il ne voit que ses zones et n'a pas accès à l'administration.
+4. Sur le tableau de bord, suivre les niveaux en direct (actualisation toutes les 5 secondes), consulter les alertes et la priorité des tournées.
+5. Utiliser **Vider** pour enregistrer un vidage, et les boutons **Commande LED** pour piloter les LED d'une zone.
+6. La page **Historique** donne les courbes, les statistiques par zone et le journal des événements.
+7. Si l'ESP32 ne publie plus pendant 20 secondes (ou envoie son Last Will), l'interface affiche « hors ligne ».
+
+## Sécurité
+
+- Mots de passe hachés avec bcrypt, JWT avec expiration de 8 heures
+- Droits ADMIN et USER, et propriété des zones, vérifiés côté serveur
+- Premier ADMIN créé uniquement par le script de seed
+- Validation stricte des entrées côté serveur et côté ESP32
+- Journal d'audit des actions sensibles
+- Secrets dans `.env` et `config.h`, jamais versionnés (`.env.example` et `config.example.h` fournis)
+- Identifiants MQTT distincts pour l'ESP32 et le backend, Last Will sur `status`
+- Limite connue : la liaison MQTT locale (port 1883) n'est pas chiffrée
+
+## Tests de l'API
+
+Importer `documentation/postman_collection.json` dans Postman. La requête **Login** enregistre le jeton automatiquement. Pour les autres requêtes, modifier la variable `url` si le backend n'est pas sur `localhost:5000`.
+
+## Documentation
+
+- `database/collections-et-index.md` et `database/documentation.md`
+- `documentation/postman_collection.json`
+- `documentation/diagrammes/`
+
+## Équipe
+
+|     Membre       |                Rôle                       |
+|----------------- |-------------------------------------------|
+| ABID     Hafsa   | Backend, base de données, interface React |
+| BOUANANI Mohamed | Matériel, firmware ESP32, prototype       |
