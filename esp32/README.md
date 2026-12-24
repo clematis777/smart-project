@@ -1,7 +1,7 @@
 # Firmware ESP32 - Smart Waste Management
 
 ## Materiel
-ESP32-WROOM-32, 1 LED + resistance 220 ohms, HC-SR04 (optionnel) avec pont diviseur 1 kohm / 2 kohm sur ECHO.
+ESP32-WROOM-32, 1 LED + resistance 220 ohms, HC-SR04 avec pont diviseur 1 kohm / 2 kohm sur ECHO.
 
 ## Branchements
 | Element | Broche ESP32 |
@@ -20,7 +20,7 @@ PubSubClient (Nick O'Leary), ArduinoJson v7 (Benoit Blanchon).
 2. Ouvrir `src/main/main.ino`, carte "ESP32 Dev Module", televerser.
 3. Mode simulation : constante `SIMULATION` (true par defaut). Les donnees simulees portent `source: "simulated"`.
 
-## Topics MQTT (prefixe kit-esp32/13/<A|B>/<equipe>/)
+## Topics MQTT (prefixe kit-esp32/13/B/team00)
 | Topic | Sens | Contenu |
 |---|---|---|
 | telemetry | ESP32 -> backend | deviceId, timestamp, source, bins[] (binId, zoneId, level, source) |
