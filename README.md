@@ -24,7 +24,7 @@ ESP32 (LED, capteur HC-SR04) <-- MQTT --> Mosquitto <-- MQTT --> Backend Node.js
 
 Chaque mesure est marquée `real` ou `simulated`, et l'interface affiche « réel » ou « simulé » sur chaque poubelle.
 
-Topics MQTT (préfixe `kit-esp32/13/B/team00`, à adapter à votre identifiant d'équipe) :
+Topics MQTT (préfixe `kit-esp32/13/B/team00`) :
 
 |     Topic       |       Sens         |                                                Contenu                                                                  |
 |-----------------|--------------------|-------------------------------------------------------------------------------------------------------------------------|
@@ -166,7 +166,7 @@ Importer `documentation/postman_collection.json` dans Postman. La requête **Log
 
 ## Équipe
 
-|     Membre       |                Rôle                       |
-|----------------- |-------------------------------------------|
-| ABID     Hafsa   | Backend, base de données, interface React |
-| BOUANANI Mohamed | Matériel, firmware ESP32, prototype       |
+|     Membre       |                Rôle                                       |
+|----------------- |-----------------------------------------------------------|
+| ABID     Hafsa   | Backend, base de données, interface React, video, rapport |
+| BOUANANI Mohamed | Matériel, firmware ESP32, prototype                       |
