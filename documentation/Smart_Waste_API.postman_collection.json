@@ -1,0 +1,736 @@
+{
+  "info": {
+    "_postman_id": "a823057d-977f-4fb5-8773-ce95e36babba",
+    "name": "Smart Waste API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "61052754",
+    "_collection_link": "https://go.postman.co/collection/61052754-a823057d-977f-4fb5-8773-ce95e36babba?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Login",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.collectionVariables.set('token', pm.response.json().token);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"admin@etu.uae.ac.ma\", \"password\": \"MOT_DE_PASSE\"}"
+        },
+        "url": {
+          "raw": "{{url}}/api/auth/login",
+          "host": [
+            "{{url}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "login"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Mon profil",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{url}}/api/auth/me",
+          "host": [
+            "{{url}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "me"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Preferences",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"alertsOnly\": true}"
+        },
+        "url": {
+          "raw": "{{url}}/api/auth/preferences",
+          "host": [
+            "{{url}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "preferences"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Liste users",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{url}}/api/users",
+          "host": [
+            "{{url}}"
+          ],
+          "path": [
+            "api",
+            "users"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Creer users",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"user@etu.uae.ac.ma\", \"password\": \"motdepasse1\", \"role\": \"USER\", \"zones\": [1]}"
+        },
+        "url": {
+          "raw": "{{url}}/api/users",
+          "host": [
+            "{{url}}"
+          ],
+          "path": [
+            "api",
+            "users"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Modifier users",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"user@etu.uae.ac.ma\", \"password\": \"motdepasse1\", \"role\": \"USER\", \"zones\": [1]}"
+        },
+        "url": {
+          "raw": "{{url}}/api/users/ID",
+          "host": [
+            "{{url}}"
+          ],
+          "path": [
+            "api",
+            "users",
+            "ID"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Supprimer users",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{url}}/api/users/ID",
+          "host": [
+            "{{url}}"
+          ],
+          "path": [
+            "api",
+            "users",
+            "ID"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Liste zones",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{url}}/api/zones",
+          "host": [
+            "{{url}}"
+          ],
+          "path": [
+            "api",
+            "zones"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Creer zones",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"number\": 4, \"name\": \"Zone 4\"}"
+        },
+        "url": {
+          "raw": "{{url}}/api/zones",
+          "host": [
+            "{{url}}"
+          ],
+          "path": [
+            "api",
+            "zones"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Modifier zones",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"number\": 4, \"name\": \"Zone 4\"}"
+        },
+        "url": {
+          "raw": "{{url}}/api/zones/ID",
+          "host": [
+            "{{url}}"
+          ],
+          "path": [
+            "api",
+            "zones",
+            "ID"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Supprimer zones",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{url}}/api/zones/ID",
+          "host": [
+            "{{url}}"
+          ],
+          "path": [
+            "api",
+            "zones",
+            "ID"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Liste bins",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{url}}/api/bins",
+          "host": [
+            "{{url}}"
+          ],
+          "path": [
+            "api",
+            "bins"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Creer bins",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"binId\": 7, \"zone\": 1, \"name\": \"Poubelle 7\"}"
+        },
+        "url": {
+          "raw": "{{url}}/api/bins",
+          "host": [
+            "{{url}}"
+          ],
+          "path": [
+            "api",
+            "bins"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Modifier bins",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"binId\": 7, \"zone\": 1, \"name\": \"Poubelle 7\"}"
+        },
+        "url": {
+          "raw": "{{url}}/api/bins/ID",
+          "host": [
+            "{{url}}"
+          ],
+          "path": [
+            "api",
+            "bins",
+            "ID"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Supprimer bins",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{url}}/api/bins/ID",
+          "host": [
+            "{{url}}"
+          ],
+          "path": [
+            "api",
+            "bins",
+            "ID"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Liste devices",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{url}}/api/devices",
+          "host": [
+            "{{url}}"
+          ],
+          "path": [
+            "api",
+            "devices"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Creer devices",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"deviceId\": \"esp32-2\", \"name\": \"ESP32 test\", \"zones\": [1]}"
+        },
+        "url": {
+          "raw": "{{url}}/api/devices",
+          "host": [
+            "{{url}}"
+          ],
+          "path": [
+            "api",
+            "devices"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Modifier devices",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"deviceId\": \"esp32-2\", \"name\": \"ESP32 test\", \"zones\": [1]}"
+        },
+        "url": {
+          "raw": "{{url}}/api/devices/ID",
+          "host": [
+            "{{url}}"
+          ],
+          "path": [
+            "api",
+            "devices",
+            "ID"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Supprimer devices",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{url}}/api/devices/ID",
+          "host": [
+            "{{url}}"
+          ],
+          "path": [
+            "api",
+            "devices",
+            "ID"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Etat ESP32",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{url}}/api/status",
+          "host": [
+            "{{url}}"
+          ],
+          "path": [
+            "api",
+            "status"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Mesures",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{url}}/api/measures?zone=1",
+          "host": [
+            "{{url}}"
+          ],
+          "path": [
+            "api",
+            "measures"
+          ],
+          "query": [
+            {
+              "key": "zone",
+              "value": "1"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Statistiques",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{url}}/api/stats",
+          "host": [
+            "{{url}}"
+          ],
+          "path": [
+            "api",
+            "stats"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Statistiques Copy",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{url}}/api/stats",
+          "host": [
+            "{{url}}"
+          ],
+          "path": [
+            "api",
+            "stats"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Priorite",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{url}}/api/priority",
+          "host": [
+            "{{url}}"
+          ],
+          "path": [
+            "api",
+            "priority"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Alertes",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{url}}/api/alerts?active=true",
+          "host": [
+            "{{url}}"
+          ],
+          "path": [
+            "api",
+            "alerts"
+          ],
+          "query": [
+            {
+              "key": "active",
+              "value": "true"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Vidages",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{url}}/api/emptyings",
+          "host": [
+            "{{url}}"
+          ],
+          "path": [
+            "api",
+            "emptyings"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Seuils",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{url}}/api/settings",
+          "host": [
+            "{{url}}"
+          ],
+          "path": [
+            "api",
+            "settings"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Evenements",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{url}}/api/events",
+          "host": [
+            "{{url}}"
+          ],
+          "path": [
+            "api",
+            "events"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Vider poubelle 1",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{url}}/api/bins/1/empty",
+          "host": [
+            "{{url}}"
+          ],
+          "path": [
+            "api",
+            "bins",
+            "1",
+            "empty"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Commande LED",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"zone\": 1, \"etat\": 2}"
+        },
+        "url": {
+          "raw": "{{url}}/api/led",
+          "host": [
+            "{{url}}"
+          ],
+          "path": [
+            "api",
+            "led"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Modifier seuils",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"orange\": 50, \"rouge\": 80}"
+        },
+        "url": {
+          "raw": "{{url}}/api/settings",
+          "host": [
+            "{{url}}"
+          ],
+          "path": [
+            "api",
+            "settings"
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "url",
+      "value": "http://localhost:5000"
+    },
+    {
+      "key": "token",
+      "value": ""
+    }
+  ]
+}
