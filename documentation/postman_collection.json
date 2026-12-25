@@ -525,6 +525,25 @@
       "response": []
     },
     {
+      "name": "Distribution des niveaux",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{url}}/api/stats/distribution",
+          "host": [
+            "{{url}}"
+          ],
+          "path": [
+            "api",
+            "stats",
+            "distribution"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
       "name": "Priorite",
       "request": {
         "method": "GET",

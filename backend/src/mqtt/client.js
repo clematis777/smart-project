@@ -22,7 +22,7 @@ async function telemetry(data) {
   if (isNaN(time) || Math.abs(Date.now() - time) > 5 * 60 * 1000) return;
 
   const { rouge } = await getSettings();
-  for (const m of data.bins) {
+  for (const m of data.bins) { if (m) m.id = m.id ?? m.binId;
     if (!m || !Number.isInteger(m.id) || typeof m.level !== 'number'
         || m.level < 0 || m.level > 100 || !['real', 'simulated'].includes(m.source)) continue;
     const bin = await Bin.findOneAndUpdate(
