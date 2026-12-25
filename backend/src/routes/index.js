@@ -31,6 +31,7 @@ resource('/devices', crud(Device, { deviceId: is.text, name: is.text, zones: is.
 router.get('/status', wrap(waste.status));
 router.get('/measures', wrap(waste.measures));
 router.get('/stats', wrap(waste.stats));
+router.get('/stats/distribution', wrap(waste.distribution));
 router.get('/priority', wrap(waste.priority));
 router.get('/alerts', wrap(waste.alerts));
 router.get('/emptyings', wrap(waste.emptyings));

@@ -5,14 +5,14 @@ const { checkAlert } = require('../services/alerts');
 let client;
 const connected = () => Boolean(client && client.connected);
 
-function publish(command) {
+function publish(command, suffix = 'cmd') {
   if (!connected()) throw Object.assign(new Error('Broker MQTT indisponible'), { status: 503 });
-  client.publish(`${process.env.BASE}/cmd`, JSON.stringify(command), { qos: 1 });
+  client.publish(`${process.env.BASE}/${suffix}`, JSON.stringify(command), { qos: 1 });
 }
 
 async function sendThresholds() {
   const s = await getSettings();
-  publish({ action: 'seuils', orange: s.orange, rouge: s.rouge });
+  publish({ orange: s.orange, rouge: s.rouge }, 'config');
 }
 
 async function telemetry(data) {

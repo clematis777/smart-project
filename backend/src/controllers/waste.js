@@ -40,6 +40,21 @@ exports.stats = async (req, res) => {
   })));
 };
 
+exports.distribution = async (req, res) => {
+  const match = { ...scope(req.user), timestamp: period(req.query) };
+  if (req.query.zone) {
+    const zone = Number(req.query.zone);
+    checkZone(req.user, zone);
+    match.zone = zone;
+  }
+  const tranches = await Measure.aggregate([
+    { $match: match },
+    { $bucket: { groupBy: '$level', boundaries: [0, 20, 40, 60, 80, 101], default: 'autre', output: { count: { $sum: 1 } } } }
+  ]);
+  const labels = { 0: '0-19', 20: '20-39', 40: '40-59', 60: '60-79', 80: '80-100' };
+  res.json(tranches.map(t => ({ tranche: labels[t._id] || t._id, mesures: t.count })));
+};
+
 exports.priority = async (req, res) => {
   const { rouge } = await getSettings();
   res.json(priority(await Bin.find(scope(req.user)), rouge));
@@ -55,7 +70,7 @@ exports.empty = async (req, res) => {
   const bin = await Bin.findOne({ binId: Number(req.params.binId) || 0 });
   if (!bin) throw fail(404, 'Poubelle introuvable');
   checkZone(req.user, bin.zone);
-  mqtt.publish({ action: 'vider', poubelle: bin.binId });
+  mqtt.publish({ action: 'vider', poubelle: bin.binId, binId: bin.binId });
   const record = await Emptying.create({ binId: bin.binId, zone: bin.zone, levelBefore: bin.level, userId: req.user._id });
   await Bin.updateOne({ _id: bin._id }, { level: 0 });
   await Alert.updateMany({ binId: bin.binId, active: true }, { active: false, closedAt: new Date() });
